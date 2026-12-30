@@ -64,7 +64,7 @@ everything a tag can use. a `?` after a type means you can leave it out
 
 * set the attribute on the server so everyone sees it. if you set it on the client, only that player sees the change
 * names are case sensitive. if there's no tag with that name, the player gets `default`
-* if a tag breaks, the reason shows in the output, start with `[nametag]`
+* if a tag breaks, the reason shows in the output, start with `[nametags]`
 
 ## tag
 this is what your ModuleScript returns
@@ -74,7 +74,7 @@ this is what your ModuleScript returns
 | `text_color` | `Color3` | the color of the name |
 | `font` | `Font?` | the font. builder sans bold if left out |
 | `gradient` | `Gradient?` | a gradient over the text, see [gradient](#gradient) |
-| `stroke` | `Stroke?` | an outline around the text, see [stoke](#stroke)
+| `stroke` | `Stroke?` | an outline around the text, see [stroke](#stroke)
 | `split_letters` | `boolean?` | gives every letter its own TextLabel, so they can move separately. off if left out |
 | `height_offset` | `number?` | how many studs to raise the tag. negative numbers lower it. 0 if left out
 | `animate` | `((view: View) -> Step?)?` | makes the tag move, see [animate](#animate)
@@ -98,6 +98,7 @@ this is what your ModuleScript returns
 | --- | --- | --- |
 | `color` | `Color3` | the color of the outline |
 | `thickness` | `number` | how thick it is, in pixels |
+| `transparency` | `number?` | 0 is solid, 1 is invisible. 0 if left out |
 | `line_join_mode` | `Enum.LineJoinMode?` | the shape of the corners. round if left out |
 | `gradient` | `Gradient?` | a gradient for the outline. works the same as the text one
 
@@ -147,7 +148,7 @@ put these folders inside your tags ModuleScript. both are optional
 **`backdrop`** is for ui, like Frames and ImageLabels
 * everything in it gets copied into `text_frame`, behind the text. give something a ZIndex above 1 to put it in front
 * a size of `{1, 0}, {1, 0}` is the size of the text
-* it cant stick out past the text, but anything that doesn't touch the text area at all won't show up
+* it can stick out past the text, but anything that doesn't touch the text area at all won't show up
 
 **`particles`** is for 3d things
 * Attachments get copied onto `part`, so put your ParticleEmitters inside one
