@@ -21,10 +21,10 @@ require("@game/ReplicatedStorage/moniker").start()
 const Players = game:GetService("Players")
 
 Players.PlayerAdded:Connect(function(player)
-	player:SetAttribute("nametag", "example")
+player:SetAttribute("nametag", "example")
 end)
 ```
-that's it. change the attribute whenever you want and the tag swaps instantly.
+that's it. change the attribute whenever you want and the tag changes instantly
 
 moniker includes two tags:
 * `default`: plain white text with an outline. anyone without a tag gets this
