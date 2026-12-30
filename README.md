@@ -11,6 +11,7 @@ every player gets their name above their head, and each player can wear a differ
 
 # setup
 **1.** put `moniker` in ReplicatedStorage
+
 **2.** add a LocalScript to StarterPlayerScripts:
 ```lua
 require("@game/ReplicatedStorage/moniker").start()
