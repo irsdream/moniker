@@ -21,7 +21,7 @@ require("@game/ReplicatedStorage/moniker").start()
 const Players = game:GetService("Players")
 
 Players.PlayerAdded:Connect(function(player)
-player:SetAttribute("nametag", "example")
+	player:SetAttribute("nametag", "example")
 end)
 ```
 that's it. change the attribute whenever you want and the tag changes instantly
