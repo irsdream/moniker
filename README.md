@@ -5,7 +5,7 @@ animated 2d and 3d nametags for roblox!
 
 <img width="480" height="270" alt="seasons" src="https://github.com/user-attachments/assets/fba33ad3-8d69-408c-9a9a-f7617044b65f" />
 
-above are two example nametags made with moniker, they are an example of what is possible, but are not included.
+above are two example nametags made with moniker, they are an example of what is possible, but are not included
 
 every player gets their name above their head, and each player can wear a different tag (if you so please). roblox's default nametag gets hidden automatically
 
