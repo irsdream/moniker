@@ -24,11 +24,32 @@ Players.PlayerAdded:Connect(function(player)
 	player:SetAttribute("nametag", "example")
 end)
 ```
-that's it. change the attribute whenever you want and the tag changes instantly
+that's it. change the attribute whenever you want and the tag changes instantly. set it to `"none"` for no nametag at all
 
 moniker includes two tags:
 * `default`: plain white text with an outline. anyone without a tag gets this
 * `example`: letters that bob in a wave
+
+# custom text
+set `nametag_text` to show something other than the player's name:
+```lua
+player:SetAttribute("nametag_text", "the chosen one")
+```
+clear it to go back to their name
+
+**if players can type the text themselves, filter it first.** moniker shows exactly what you give it, and roblox requires filtering. use `TextService:FilterStringAsync()` on the server, roblox's [text filtering guide](https://create.roblox.com/docs/ui/text-filtering) shows how
+
+# npcs
+give any Model the tag `nametag` (in the Tags section of its properties, or with `model:AddTag("nametag")`) and it gets a nametag too. it uses the same attributes as players, set on the model:
+```lua
+model:AddTag("nametag")
+model:SetAttribute("nametag", "example")
+model:SetAttribute("nametag_text", "shopkeeper")
+```
+* without `nametag_text`, it shows the model's name
+* the nametag sits above the part named `Head`. if there isn't one, the model needs a PrimaryPart
+* if it has a Humanoid, roblox's own name gets hidden. it stays hidden if you remove the tag later
+* a player's character never gets a second nametag, even if you tag it
 
 # make your own
 add a ModuleScript to `moniker/tags`. its name is the tag's name:
@@ -41,6 +62,8 @@ const tag: types.Tag = {
 
 return tag
 ```
+you can sort tags into folders inside `moniker/tags`, as deep as you like. the attribute is still just the tag's name, without the folder, so give every tag a different name. inside a folder, get the types with `require("@game/ReplicatedStorage/moniker/types")` instead
+
 only `text_color` is required. you can also add:
 * `font`, `gradient` and `stroke` to style the text
 * `split_letters` to move each letter on its own
@@ -59,12 +82,14 @@ everything a tag can use. a `?` after a type means you can leave it out
 ## moniker
 | | |
 | --- | --- |
-| `moniker.start()` | shows everyone's nametag. call it once, from a client script |
-| `nametag` attribute | goes on every player. a string, the name of a ModuleScript in `moniker/tags` |
+| `moniker.start()` | shows every nametag. call it once, from a client script |
+| `nametag` attribute | goes on a player or npc. a string, the name of a ModuleScript in `moniker/tags` or a folder inside it. `"none"` shows nothing |
+| `nametag_text` attribute | goes on a player or npc. a string to show instead of their name. leave it out or empty to show the name |
+| `nametag` tag | goes on a Model to give it a nametag, see [npcs](#npcs) |
 
-* set the attribute on the server so everyone sees it. if you set it on the client, only that player sees the change
-* names are case sensitive. if there's no tag with that name, the player gets `default`
-* if a tag breaks, the reason shows in the output, start with `[nametags]`
+* set attributes on the server so everyone sees them. if you set one on the client, only that player sees the change
+* names are case sensitive. if there's no tag with that name, `default` is used. don't name your own tag `none`
+* if a tag breaks, the reason shows in the output, starting with `[moniker]`
 
 ## tag
 this is what your ModuleScript returns
@@ -103,7 +128,7 @@ this is what your ModuleScript returns
 | `gradient` | `Gradient?` | a gradient for the outline. works the same as the text one
 
 ## animate
-`animate` runs once when the tag appears, so set things up there. return a function and it runs every frame while the tag is showing
+`animate` runs once when the tag appears, so set things up there. return a function and it runs every frame while the tag is on screen
 
 ```lua
 const function animate(view: types.View): types.Step
@@ -120,8 +145,9 @@ const function animate(view: types.View): types.Step
 end
 ```
 
-* the tag is destroyed when it goes out of range, changes, or the player respawns. it's built again when it comes back, so `animate` runs again too
-* anything you put inside `view.part` gets cleaned up for you. clean up anything else yourself
+* the animation pauses while the tag is off screen and continues where it left off
+* the tag is destroyed when it goes out of range, its text or tag changes, or the player respawns. it's built again when it comes back, so `animate` runs again too
+* anything you put inside `view.part` gets cleaned up for you. if you make something outside of it, clean it up when the tag goes away: `view.part.Destroying:Connect(function() thing:Destroy() end)`
 * don't use `task.wait()` or anything else that waits in the every frame function
 * everyone wearing a tag shares its ModuleScript, so keep things like `time` inside `animate`, not at the top of the script
 * if you only need the setup, don't return anything
@@ -141,6 +167,7 @@ what `animate` gets
 * the gradient is a UIGradient inside the label, and the outline is a UIStroke
 * moniker moves `part` every frame so it stays above the head and faces the camera. don't move it yourself, use `height_offset` or weld things to it
 * 100 pixels is 1 stud
+* `part` has a number attribute called `top`: how many studs it is from the middle of the name to the highest thing the tag draws. use it to put other things above the nametag. it starts as half the height of the text, so if your tag draws higher than that, set it in `animate`: `view.part:SetAttribute("top", 1.5)`
 
 ## pictures and particles
 put these folders inside your tags ModuleScript. both are optional
@@ -215,18 +242,22 @@ these are at the top of the `moniker` module
 | setting | default | what it does |
 | --- | --- | --- |
 | `ATTRIBUTE` | `"nametag"` | the attribute that picks a player's tag |
+| `TEXT_ATTRIBUTE` | `"nametag_text"` | the attribute that changes the text |
+| `NPC_TAG` | `"nametag"` | the tag that gives a Model a nametag |
 | `DEFAULT_TAG` | `"default"` | the tag players get when they don't have one |
+| `NO_TAG` | `"none"` | the name that shows nothing |
 | `DEFAULT_FONT` | builder sans bold | the font for tags that don't pick one |
-| `SHOW_RANGE` | `100` | how close a tag has to be to show up, in studs |
-| `HIDE_RANGE` | `110` | how far away it has to be to hide. keep it above `SHOW_RANGE` so tags don't flicker |
+| `SHOW_RANGE` | `100` | how close a tag has to be to your character or camera to show up, in studs |
+| `HIDE_RANGE` | `110` | how far away it has to be from both to hide. keep it above `SHOW_RANGE` so tags don't flicker |
 | `TEXT_SIZE` | `60` | the text size in pixels |
 | `HEAD_GAP` | `1.25` | how far above the nametags sit, in studs |
+| `OFF_SCREEN_MARGIN` | `10` | how far past the edge of the screen a tag keeps animating, in studs. raise it if your tag draws further out than that |
 | `REFRESH_INTERVAL` | `0.1` | how often it checks for changes, in seconds |
 | `PIXELS_PER_STUD` | `100` | how many pixels fit in a stud. higher makes tags smaller, lower makes them bigger |
 | `RENDER_STEP` | `"nametag"` | an internal name. only change it if something else in your game uses the same one |
 
 # good to know
-* tags show up within 100 studs. change in settings
+* tags show up within 100 studs of your character or camera, so they work while spectating too. change in settings
 * if a tag breaks, that player falls back to `default` or the tag just stops moving. everyone else's continues working
 
 # license
